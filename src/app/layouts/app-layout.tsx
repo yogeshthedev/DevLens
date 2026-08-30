@@ -1,37 +1,57 @@
-import { Link, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Outlet } from "react-router-dom";
+
+import { Sidebar } from "../../components/layout/sidebar";
+import { Topbar } from "../../components/layout/topbar";
+import { CommandPalette } from "../../components/command-palette/command-palette";
 
 export function AppLayout() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] =
+    useState(false);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      const isShortcut =
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "k";
+
+      if (!isShortcut) {
+        return;
+      }
+
+      event.preventDefault();
+
+      setIsCommandPaletteOpen(true);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <aside className="fixed inset-y-0 left-0 w-56 border-r border-border p-4">
-        <h1 className="text-lg font-semibold">DevLens</h1>
+      <Sidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
-        <nav className="mt-6 space-y-1">
-          <Link
-            to="/"
-            className="block rounded-md px-3 py-2 text-sm hover:bg-muted"
-          >
-            Dashboard
-          </Link>
+      <div className="lg:pl-60">
+        <Topbar
+          onMenuClick={() => setIsSidebarOpen(true)}
+        />
 
-          <Link
-            to="/request"
-            className="block rounded-md px-3 py-2 text-sm hover:bg-muted"
-          >
-            Request
-          </Link>
-        </nav>
-      </aside>
-
-      <div className="ml-56 min-h-screen">
-        <header className="border-b border-border px-6 py-4">
-          <span className="text-sm text-muted-foreground">API Workspace</span>
-        </header>
-
-        <main className="p-6">
+        <main className="min-h-[calc(100vh-3.5rem)] p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+      />
     </div>
   );
 }
