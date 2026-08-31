@@ -9,6 +9,7 @@ import { EnvironmentsPage } from "../pages/environments-page";
 import { JsonViewerPage } from "../pages/json-viewer-page";
 import { DiffPage } from "../pages/diff-page";
 import { SettingPage } from "../pages/setting-page";
+import { RequestBuilderPage } from "../../features/request-builder/request-builder-page";
 
 const router = createBrowserRouter([
   {
@@ -46,6 +47,10 @@ const router = createBrowserRouter([
       {
         path: "settings",
         element: <SettingPage />,
+      },
+      {
+        path: "/requests",
+        element: <RequestBuilderPage />,
       },
     ],
   },

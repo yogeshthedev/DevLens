@@ -5,7 +5,7 @@ type NavItemProps = {
   label: string;
   href: string;
   icon: LucideIcon;
-  onNavigate?:()=> void; // Optional callback function to be called when the navigation item is clicked
+  onNavigate?: () => void; // Optional callback function to be called when the navigation item is clicked
 };
 
 export function NavItem({ label, href, icon: Icon, onNavigate }: NavItemProps) {

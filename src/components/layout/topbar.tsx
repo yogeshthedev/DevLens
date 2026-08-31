@@ -6,9 +6,7 @@ type TopbarProps = {
   onMenuClick: () => void;
 };
 
-export function Topbar({
-  onMenuClick,
-}: TopbarProps) {
+export function Topbar({ onMenuClick }: TopbarProps) {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -23,16 +21,12 @@ export function Topbar({
           <Menu className="size-5" />
         </button>
 
-        <p className="text-sm font-medium">
-          Workspace
-        </p>
+        <p className="text-sm font-medium">Workspace</p>
       </div>
 
       <button
         type="button"
-        onClick={() =>
-          setTheme(theme === "dark" ? "light" : "dark")
-        }
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
         className="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted"
       >
         {theme === "dark" ? "Light" : "Dark"}

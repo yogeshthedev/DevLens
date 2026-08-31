@@ -9,10 +9,7 @@ type SidebarProps = {
   onClose: () => void;
 };
 
-export function Sidebar({
-  isOpen,
-  onClose,
-}: SidebarProps) {
+export function Sidebar({ isOpen, onClose }: SidebarProps) {
   return (
     <>
       {isOpen && (
@@ -28,9 +25,7 @@ export function Sidebar({
         className={[
           "fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-border bg-background",
           "transition-transform duration-200",
-          isOpen
-            ? "translate-x-0"
-            : "-translate-x-full lg:translate-x-0",
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         ].join(" ")}
       >
         <div className="flex h-14 items-center justify-between border-b border-border px-4">

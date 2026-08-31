@@ -1,8 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -13,30 +9,21 @@ type CommandPaletteProps = {
   onClose: () => void;
 };
 
-export function CommandPalette({
-  isOpen,
-  onClose,
-}: CommandPaletteProps) {
+export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const [search, setSearch] = useState("");
-  const [selectedIndex, setSelectedIndex] =
-    useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const commandRefs = useRef<
-    Array<HTMLButtonElement | null>
-  >([]);
+  const commandRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const navigate = useNavigate();
 
   const query = search.trim().toLowerCase();
 
   const filteredCommands = query
-    ? commands.filter((command) =>
-        command.label
-          .toLowerCase()
-          .includes(query),
-      )
+    ? commands.filter((command) => command.label.toLowerCase().includes(query))
     : commands;
 
   useEffect(() => {
@@ -44,19 +31,23 @@ export function CommandPalette({
       return;
     }
 
-    setSelectedIndex(0);
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
     inputRef.current?.focus();
   }, [isOpen]);
 
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [search]);
+    if (!isOpen) {
+      return;
+    }
 
-  useEffect(() => {        
-    commandRefs.current[selectedIndex]?.scrollIntoView({   // why we use scrollIntoView here is to make sure that the selected command is visible in the viewport when navigating through the command palette using keyboard arrows. This ensures a better user experience by automatically scrolling the list to bring the selected item into view, especially when the list of commands is long and some items may be out of view.
+    commandRefs.current[selectedIndex]?.scrollIntoView({
       block: "nearest",
     });
-  }, [selectedIndex]);
+  }, [isOpen, selectedIndex]);
 
   if (!isOpen) {
     return null;
@@ -66,6 +57,10 @@ export function CommandPalette({
     setSearch("");
     setSelectedIndex(0);
     onClose();
+
+    requestAnimationFrame(() => {
+      previousFocusRef.current?.focus();
+    });
   }
 
   function handleNavigate(href: string) {
@@ -73,9 +68,7 @@ export function CommandPalette({
     handleClose();
   }
 
-  function handleKeyDown(
-    event: React.KeyboardEvent<HTMLInputElement>,
-  ) {
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") {
       handleClose();
       return;
@@ -89,9 +82,7 @@ export function CommandPalette({
       event.preventDefault();
 
       setSelectedIndex((current) =>
-        current < filteredCommands.length - 1
-          ? current + 1
-          : 0,
+        current < filteredCommands.length - 1 ? current + 1 : 0,
       );
 
       return;
@@ -101,9 +92,7 @@ export function CommandPalette({
       event.preventDefault();
 
       setSelectedIndex((current) =>
-        current > 0
-          ? current - 1
-          : filteredCommands.length - 1,
+        current > 0 ? current - 1 : filteredCommands.length - 1,
       );
 
       return;
@@ -112,8 +101,7 @@ export function CommandPalette({
     if (event.key === "Enter") {
       event.preventDefault();
 
-      const selectedCommand =
-        filteredCommands[selectedIndex];
+      const selectedCommand = filteredCommands[selectedIndex];
 
       if (selectedCommand) {
         handleNavigate(selectedCommand.href);
@@ -122,7 +110,7 @@ export function CommandPalette({
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[15vh]">
+    <div className="fixed inset-0 z-100 flex items-start justify-center px-4 pt-[15vh]">
       <button
         type="button"
         aria-label="Close command palette"
@@ -140,9 +128,10 @@ export function CommandPalette({
           <input
             ref={inputRef}
             value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
-            }
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setSelectedIndex(0);
+            }}
             onKeyDown={handleKeyDown}
             placeholder="Search DevLens..."
             className="w-full bg-transparent px-2 py-2 text-sm outline-none placeholder:text-muted-foreground"
@@ -153,20 +142,16 @@ export function CommandPalette({
           {filteredCommands.length > 0 ? (
             filteredCommands.map((command, index) => {
               const Icon = command.icon;
-              const isSelected =
-                index === selectedIndex;
+              const isSelected = index === selectedIndex;
 
               return (
                 <button
                   key={command.id}
                   ref={(element) => {
-                    commandRefs.current[index] =
-                      element;
+                    commandRefs.current[index] = element;
                   }}
                   type="button"
-                  onClick={() =>
-                    handleNavigate(command.href)
-                  }
+                  onClick={() => handleNavigate(command.href)}
                   className={[
                     "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors",
                     isSelected

@@ -8,19 +8,12 @@ export function SidebarFooter() {
   return (
     <div className="border-t border-border p-3">
       <div className="space-y-1">
-        <NavItem
-          label="Settings"
-          href="/settings"
-          icon={Settings}
-        />
+        <NavItem label="Settings" href="/settings" icon={Settings} />
 
         <ThemeToggle />
 
         <div className="pt-2">
-          <UserMenu
-            name="Yogesh"
-            role="Developer"
-          />
+          <UserMenu name="Yogesh" role="Developer" />
         </div>
       </div>
     </div>

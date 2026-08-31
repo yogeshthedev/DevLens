@@ -3,10 +3,7 @@ type AvatarProps = {
   size?: "sm" | "md";
 };
 
-export function Avatar({
-  name,
-  size = "md",
-}: AvatarProps) {
+export function Avatar({ name, size = "md" }: AvatarProps) {
   const initials = name
     .trim()
     .split(/\s+/)
@@ -15,10 +12,7 @@ export function Avatar({
     .slice(0, 2)
     .toUpperCase();
 
-  const sizeClass =
-    size === "sm"
-      ? "size-7 text-xs"
-      : "size-9 text-sm";
+  const sizeClass = size === "sm" ? "size-7 text-xs" : "size-9 text-sm";
 
   return (
     <div

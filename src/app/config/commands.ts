@@ -1,11 +1,4 @@
-import {
-  Braces,
-  Folder,
-  History,
-  Plus,
-  Settings,
-  Split,
-} from "lucide-react";
+import { Braces, Folder, History, Plus, Settings, Split } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
 
