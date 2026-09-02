@@ -13,7 +13,7 @@ export function SidebarFooter() {
         <ThemeToggle />
 
         <div className="pt-2">
-          <UserMenu name="Yogesh" role="Developer" />
+          <UserMenu />
         </div>
       </div>
     </div>

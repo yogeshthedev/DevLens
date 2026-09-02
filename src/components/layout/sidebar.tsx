@@ -32,9 +32,15 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <NavLink
             to="/"
             onClick={onClose}
-            className="font-semibold tracking-tight"
+            className="flex items-center gap-2 font-bold tracking-tight text-foreground hover:opacity-90 transition-opacity"
           >
-            DevLens
+            <div className="flex size-7 items-center justify-center rounded-lg bg-foreground text-background font-mono text-xs font-bold">
+              DL
+            </div>
+            <span className="text-base tracking-tight">DevLens</span>
+            <span className="rounded bg-muted px-1.5 py-0.2 text-[10px] font-mono text-muted-foreground border border-border">
+              v1.0
+            </span>
           </NavLink>
 
           <button

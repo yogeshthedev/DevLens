@@ -1,4 +1,4 @@
-import { Braces, Folder, History, Plus, Settings, Split } from "lucide-react";
+import { Braces, Folder, Globe, History, Plus, Settings, Split } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
 
@@ -15,6 +15,12 @@ export const commands: Command[] = [
     label: "New Request",
     href: "/request",
     icon: Plus,
+  },
+  {
+    id: "environments",
+    label: "Environments & Variables",
+    href: "/environments",
+    icon: Globe,
   },
   {
     id: "collections",

@@ -6,10 +6,7 @@ type RequestTabsProps = {
   onTabChange: (tab: RequestTab) => void;
 };
 
-export function RequestTabs({
-  activeTab,
-  onTabChange,
-}: RequestTabsProps) {
+export function RequestTabs({ activeTab, onTabChange }: RequestTabsProps) {
   return (
     <div className="flex border-b border-border">
       {REQUEST_TABS.map((tab) => {
@@ -31,8 +28,6 @@ export function RequestTabs({
           </button>
         );
       })}
-
-      
     </div>
   );
 }

@@ -1,66 +1,44 @@
-import { useState } from "react";
-
-import { RequestTabs } from "./components/request-tabs";
-import type { RequestTab } from "./types";
+import { WorkspaceTabs } from "./components/workspace-tabs";
 import { RequestHeader } from "./components/request-header";
-import { useRequestBuilder } from "./hooks/use-request-builder";
+import { RequestTabs } from "./components/request-tabs";
 import { ParamsEditor } from "./components/params-editor";
+import { HeadersEditor } from "./components/headers-editor";
+import { BodyEditor } from "./components/body-editor";
+import { AuthEditor } from "./components/auth-editor";
+import { ResponsePanel } from "./components/response-panel";
+import { useRequestStore } from "./store/request-store";
 
 export function RequestBuilderPage() {
-    const {
-        request,
-        setMethod,
-        setUrl,
-        addParam,
-        updateParam,
-        removeParam,
-        toggleParam,
-    } = useRequestBuilder();
+  const activeTab = useRequestStore((state) => state.activeTab);
+  const setActiveTab = useRequestStore((state) => state.setActiveTab);
 
-    const [activeTab, setActiveTab] =
-        useState<RequestTab>("params");
+  return (
+    <div className="space-y-4">
+      {/* Workspace Tabs */}
+      <WorkspaceTabs />
 
-    return (
-        <div className="space-y-4">
-            <RequestHeader
-                method={request.method}
-                url={request.url}
-                onMethodChange={setMethod}
-                onUrlChange={setUrl}
-            />
+      {/* Request Header Bar */}
+      <RequestHeader />
 
-            <div className="rounded-lg border border-border">
-                <RequestTabs
-                    activeTab={activeTab}
-                    onTabChange={setActiveTab}
-                />
+      {/* Request Configuration Tabs */}
+      <div className="rounded-lg border border-border bg-background shadow-2xs overflow-hidden">
+        <RequestTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
-                <div className="p-4">
-                    {activeTab === "params" && (
-                        <ParamsEditor
-                            params={request.params}
-                            onAdd={addParam}
-                            onUpdate={updateParam}
-                            onRemove={removeParam}
-                            onToggle={toggleParam}
-                        />
-                    )}
+        <div className="p-4">
+          {activeTab === "params" && <ParamsEditor />}
 
-                    {activeTab === "headers" && (
-                        <div>Headers editor coming later.</div>
-                    )}
+          {activeTab === "headers" && <HeadersEditor />}
 
-                    {activeTab === "body" && (
-                        <div>Body editor coming later.</div>
-                    )}
+          {activeTab === "body" && <BodyEditor />}
 
-                    {activeTab === "auth" && (
-                        <div>Auth editor coming later.</div>
-                    )}
-                </div>
-            </div>
-
-
+          {activeTab === "auth" && <AuthEditor />}
         </div>
-    );
+      </div>
+
+      {/* Response Panel */}
+      <div className="rounded-lg border border-border bg-background shadow-2xs overflow-hidden">
+        <ResponsePanel />
+      </div>
+    </div>
+  );
 }

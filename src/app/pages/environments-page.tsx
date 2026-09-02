@@ -1,11 +1,5 @@
-export function EnvironmentsPage() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">Environments</h1>
+import { EnvironmentsFeaturePage } from "../../features/environments/environments-page";
 
-      <p className="mt-2 text-muted-foreground">
-        Manage your environments here.
-      </p>
-    </section>
-  );
+export function EnvironmentsPage() {
+  return <EnvironmentsFeaturePage />;
 }

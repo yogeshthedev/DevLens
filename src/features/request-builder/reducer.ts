@@ -1,11 +1,16 @@
-import type { HttpRequest } from "./types";
+import type { AuthConfig, HttpRequest, RequestBody } from "./types";
 
 export const initialRequest: HttpRequest = {
   method: "GET",
   url: "",
   params: [],
   headers: [],
-  body: "",
+  body: {
+    type: "none",
+  },
+  auth: {
+    type: "none",
+  },
 };
 
 export type RequestAction =
@@ -14,12 +19,16 @@ export type RequestAction =
       method: HttpRequest["method"];
     }
   | {
+      type: "SET_AUTH";
+      auth: AuthConfig;
+    }
+  | {
       type: "SET_URL";
       url: string;
     }
   | {
       type: "SET_BODY";
-      body: string;
+      body: RequestBody;
     }
   | {
       type: "ADD_PARAM";
@@ -68,6 +77,12 @@ export function requestReducer(
       return {
         ...state,
         method: action.method,
+      };
+
+    case "SET_AUTH":
+      return {
+        ...state,
+        auth: action.auth,
       };
 
     case "SET_URL":

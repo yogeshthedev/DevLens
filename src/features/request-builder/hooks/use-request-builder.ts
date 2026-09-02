@@ -2,7 +2,12 @@ import { useReducer } from "react";
 
 import { initialRequest, requestReducer } from "../reducer";
 
-import type { HttpMethod } from "../types";
+import type {
+  AuthConfig,
+  HttpMethod,
+  KeyValueField,
+  RequestBody,
+} from "../types";
 
 export function useRequestBuilder() {
   const [request, dispatch] = useReducer(requestReducer, initialRequest);
@@ -14,6 +19,13 @@ export function useRequestBuilder() {
     });
   }
 
+  function setAuth(auth: AuthConfig) {
+    dispatch({
+      type: "SET_AUTH",
+      auth,
+    });
+  }
+
   function setUrl(url: string) {
     dispatch({
       type: "SET_URL",
@@ -21,7 +33,7 @@ export function useRequestBuilder() {
     });
   }
 
-  function setBody(body: string) {
+  function setBody(body: RequestBody) {
     dispatch({
       type: "SET_BODY",
       body,
@@ -34,7 +46,7 @@ export function useRequestBuilder() {
     });
   }
 
-  function updateParam(id: string, field: "key" | "value", value: string) {
+  function updateParam(id: string, field: KeyValueField, value: string) {
     dispatch({
       type: "UPDATE_PARAM",
       id,
@@ -63,7 +75,7 @@ export function useRequestBuilder() {
     });
   }
 
-  function updateHeader(id: string, field: "key" | "value", value: string) {
+  function updateHeader(id: string, field: KeyValueField, value: string) {
     dispatch({
       type: "UPDATE_HEADER",
       id,
@@ -95,6 +107,7 @@ export function useRequestBuilder() {
   return {
     request,
     setMethod,
+    setAuth,
     setUrl,
     setBody,
     addParam,
