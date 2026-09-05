@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, memo } from "react";
 import {
   ChevronRight,
   ChevronDown,
@@ -16,7 +16,9 @@ type JsonTreeNodeProps = {
   onSelectPath?: (path: string) => void;
 };
 
-export function JsonTreeNode({
+const PAGE_SIZE = 40;
+
+export const JsonTreeNode = memo(function JsonTreeNode({
   keyName,
   value,
   currentPath,
@@ -25,8 +27,9 @@ export function JsonTreeNode({
   searchFilter = "",
   onSelectPath,
 }: JsonTreeNodeProps) {
-  const [isExpanded, setIsExpanded] = useState<boolean>(depth < 3 || defaultExpanded);
+  const [isExpanded, setIsExpanded] = useState<boolean>(depth < 2 && defaultExpanded);
   const [copied, setCopied] = useState(false);
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
 
   const isObject = value !== null && typeof value === "object";
   const isArray = Array.isArray(value);
@@ -47,7 +50,7 @@ export function JsonTreeNode({
     }
   }
 
-  // Value formatting and coloring
+  // Primitive value renderer
   function renderPrimitive(val: unknown) {
     if (val === null) {
       return <span className="text-amber-500 font-mono italic">null</span>;
@@ -72,7 +75,7 @@ export function JsonTreeNode({
     if (typeof val === "string") {
       return (
         <span className="text-emerald-600 dark:text-emerald-400 font-mono break-all">
-          "{val}"
+          &quot;{val}&quot;
         </span>
       );
     }
@@ -80,15 +83,25 @@ export function JsonTreeNode({
   }
 
   if (!isObject) {
+    // If search is active, check if this node matches
+    if (searchFilter) {
+      const lowerSearch = searchFilter.toLowerCase();
+      const keyMatches = keyName?.toLowerCase().includes(lowerSearch);
+      const valMatches = String(value).toLowerCase().includes(lowerSearch);
+      if (!keyMatches && !valMatches) {
+        return null;
+      }
+    }
+
     return (
       <div className="group flex items-start gap-1 py-0.5 px-1 rounded hover:bg-muted/30 text-xs font-mono transition-colors">
         {keyName !== undefined && (
           <span
             onClick={handleCopyPath}
-            title={`Path: ${currentPath} (Click to select path)`}
+            title={`Path: ${currentPath}`}
             className="text-foreground font-semibold shrink-0 cursor-pointer hover:underline"
           >
-            "{keyName}":
+            &quot;{keyName}&quot;:
           </span>
         )}
         <div className="flex items-center gap-1.5 min-w-0">
@@ -97,7 +110,7 @@ export function JsonTreeNode({
             type="button"
             onClick={handleCopyValue}
             title="Copy value"
-            className="opacity-0 group-hover:opacity-100 rounded p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+            className="opacity-0 group-hover:opacity-100 rounded p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-all cursor-pointer"
           >
             {copied ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
           </button>
@@ -111,6 +124,8 @@ export function JsonTreeNode({
     : Object.entries(value as Record<string, unknown>);
 
   const itemCount = entries.length;
+  const displayedEntries = entries.slice(0, visibleCount);
+  const remainingCount = itemCount - displayedEntries.length;
 
   return (
     <div className="text-xs font-mono">
@@ -137,7 +152,7 @@ export function JsonTreeNode({
             title={`Path: ${currentPath}`}
             className="text-foreground font-semibold hover:underline"
           >
-            "{keyName}":
+            &quot;{keyName}&quot;:
           </span>
         )}
 
@@ -161,7 +176,7 @@ export function JsonTreeNode({
           type="button"
           onClick={handleCopyValue}
           title="Copy node JSON"
-          className="opacity-0 group-hover:opacity-100 rounded p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted ml-auto transition-all"
+          className="opacity-0 group-hover:opacity-100 rounded p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted ml-auto transition-all cursor-pointer"
         >
           {copied ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
         </button>
@@ -170,7 +185,7 @@ export function JsonTreeNode({
       {/* Children list */}
       {isExpanded && (
         <div className="pl-4 border-l border-border/60 ml-2.5 my-0.5 space-y-0.5">
-          {entries.map(([childKey, childVal]) => {
+          {displayedEntries.map(([childKey, childVal]) => {
             const nextPath = isArray
               ? `${currentPath}[${childKey}]`
               : currentPath === "$"
@@ -190,6 +205,23 @@ export function JsonTreeNode({
               />
             );
           })}
+
+          {/* Load More Pagination for huge arrays */}
+          {remainingCount > 0 && (
+            <div className="pt-1 pb-0.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setVisibleCount((prev) => prev + PAGE_SIZE);
+                }}
+                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
+              >
+                <span>... Show more ({remainingCount} remaining)</span>
+              </button>
+            </div>
+          )}
+
           <div className="text-muted-foreground font-medium py-0.5">
             {isArray ? `]` : `}`}
           </div>
@@ -197,4 +229,4 @@ export function JsonTreeNode({
       )}
     </div>
   );
-}
+});

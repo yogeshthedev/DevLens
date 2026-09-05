@@ -1,7 +1,7 @@
 import type { JsonStats, JsonPreset } from "../types";
 
 export function calculateJsonStats(rawJson: string): JsonStats {
-  if (!rawJson.trim()) {
+  if (!rawJson || !rawJson.trim()) {
     return {
       isValid: false,
       sizeBytes: 0,
@@ -12,29 +12,36 @@ export function calculateJsonStats(rawJson: string): JsonStats {
     };
   }
 
-  const sizeBytes = new Blob([rawJson]).size;
+  // Fast byte length calculation
+  const sizeBytes = typeof TextEncoder !== "undefined"
+    ? new TextEncoder().encode(rawJson).length
+    : rawJson.length;
 
   try {
     const parsed = JSON.parse(rawJson);
 
     let keyCount = 0;
     let maxDepth = 1;
+    let iterations = 0;
+    const MAX_SAFE_ITERATIONS = 50000;
 
     function traverse(val: unknown, currentDepth: number) {
+      if (iterations++ > MAX_SAFE_ITERATIONS) return;
+
       if (currentDepth > maxDepth) {
         maxDepth = currentDepth;
       }
 
       if (val !== null && typeof val === "object") {
         if (Array.isArray(val)) {
-          for (const item of val) {
-            traverse(item, currentDepth + 1);
+          for (let i = 0; i < val.length; i++) {
+            traverse(val[i], currentDepth + 1);
           }
         } else {
           const keys = Object.keys(val as Record<string, unknown>);
           keyCount += keys.length;
-          for (const k of keys) {
-            traverse((val as Record<string, unknown>)[k], currentDepth + 1);
+          for (let i = 0; i < keys.length; i++) {
+            traverse((val as Record<string, unknown>)[keys[i]], currentDepth + 1);
           }
         }
       }
@@ -114,7 +121,8 @@ export function sortJsonKeys(rawJson: string): string {
       }
       const sortedObj: Record<string, unknown> = {};
       const keys = Object.keys(item as Record<string, unknown>).sort();
-      for (const k of keys) {
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
         sortedObj[k] = sortObject((item as Record<string, unknown>)[k]);
       }
       return sortedObj;

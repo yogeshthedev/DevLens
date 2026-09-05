@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useDeferredValue } from "react";
 import {
   Search,
   Maximize2,
@@ -15,6 +15,7 @@ type JsonTreeViewProps = {
 
 export function JsonTreeView({ data }: JsonTreeViewProps) {
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [expandAllKey, setExpandAllKey] = useState<number>(0);
   const [isDefaultExpanded, setIsDefaultExpanded] = useState<boolean>(true);
   const [selectedPath, setSelectedPath] = useState<string>("$");
@@ -47,7 +48,7 @@ export function JsonTreeView({ data }: JsonTreeViewProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search keys or values..."
-            className="w-full rounded-md border border-border bg-background py-1.5 pl-8 pr-3 text-xs outline-none focus:border-primary"
+            className="w-full rounded-lg border border-border bg-background py-1.5 pl-8 pr-3 text-xs outline-none focus:border-primary shadow-2xs"
           />
         </div>
 
@@ -55,7 +56,7 @@ export function JsonTreeView({ data }: JsonTreeViewProps) {
           <button
             type="button"
             onClick={handleExpandAll}
-            className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="flex items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-2xs cursor-pointer"
           >
             <Maximize2 className="size-3" />
             <span>Expand All</span>
@@ -64,7 +65,7 @@ export function JsonTreeView({ data }: JsonTreeViewProps) {
           <button
             type="button"
             onClick={handleCollapseAll}
-            className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="flex items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-2xs cursor-pointer"
           >
             <Minimize2 className="size-3" />
             <span>Collapse All</span>
@@ -85,7 +86,7 @@ export function JsonTreeView({ data }: JsonTreeViewProps) {
             type="button"
             onClick={handleCopyPath}
             title="Copy JSONPath"
-            className="flex items-center gap-1 rounded px-1.5 py-0.5 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+            className="flex items-center gap-1 rounded px-1.5 py-0.5 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0 cursor-pointer"
           >
             {copiedPath ? (
               <Check className="size-3 text-emerald-500" />
@@ -105,7 +106,7 @@ export function JsonTreeView({ data }: JsonTreeViewProps) {
           currentPath="$"
           depth={0}
           defaultExpanded={isDefaultExpanded}
-          searchFilter={search}
+          searchFilter={deferredSearch}
           onSelectPath={setSelectedPath}
         />
       </div>

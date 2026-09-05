@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useDeferredValue, useTransition } from "react";
 import {
   Braces,
   FolderTree,
@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Database,
   Layers,
+  Sparkles,
 } from "lucide-react";
 import type { JsonViewerTab } from "./types";
 import { calculateJsonStats } from "./utils/json-helpers";
@@ -21,19 +22,29 @@ import { formatBytes } from "../request-builder/utils/formatters";
 export function JsonViewerFeaturePage() {
   const [jsonText, setJsonText] = useState<string>("");
   const [activeTab, setActiveTab] = useState<JsonViewerTab>("raw");
+  const [, startTransition] = useTransition();
 
-  // Statistical metrics and validation status
-  const stats = useMemo(() => calculateJsonStats(jsonText), [jsonText]);
+  // Deferred text to keep typing lightning-fast without blocking the main UI thread
+  const deferredJson = useDeferredValue(jsonText);
 
-  // Parsed object for Tree & Schema
+  // Statistical metrics and validation status calculated on deferred state
+  const stats = useMemo(() => calculateJsonStats(deferredJson), [deferredJson]);
+
+  // Parsed object for Tree & Schema View
   const parsedData = useMemo(() => {
-    if (!stats.isValid || !jsonText.trim()) return null;
+    if (!stats.isValid || !deferredJson.trim()) return null;
     try {
-      return JSON.parse(jsonText);
+      return JSON.parse(deferredJson);
     } catch {
       return null;
     }
-  }, [jsonText, stats.isValid]);
+  }, [deferredJson, stats.isValid]);
+
+  function handleTabChange(tab: JsonViewerTab) {
+    startTransition(() => {
+      setActiveTab(tab);
+    });
+  }
 
   function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -44,7 +55,9 @@ export function JsonViewerFeaturePage() {
       const content = evt.target?.result as string;
       if (content) {
         setJsonText(content);
-        setActiveTab("tree");
+        startTransition(() => {
+          setActiveTab("tree");
+        });
       }
     };
     reader.readAsText(file);
@@ -64,22 +77,22 @@ export function JsonViewerFeaturePage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="w-full space-y-5">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Braces className="size-5" />
-            <span>JSON Viewer & Formatter</span>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+            <Braces className="size-5 text-primary" />
+            <span>JSON Inspector & Formatter</span>
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Inspect, validate, format, search, and generate schemas for JSON payloads.
+            Ultra-fast JSON viewer, tree inspector, schema generator, and syntax validator.
           </p>
         </div>
 
         {/* Quick Action Controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          <label className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer">
+          <label className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer shadow-2xs">
             <Upload className="size-3.5" />
             <span>Upload JSON</span>
             <input
@@ -94,7 +107,7 @@ export function JsonViewerFeaturePage() {
             type="button"
             onClick={handleDownload}
             disabled={!jsonText.trim()}
-            className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors shadow-2xs cursor-pointer"
           >
             <Download className="size-3.5" />
             <span>Download</span>
@@ -102,10 +115,10 @@ export function JsonViewerFeaturePage() {
         </div>
       </div>
 
-      {/* Stats Summary Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      {/* Stats Summary Bar (Full Width Responsive Grid) */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {/* Validation status */}
-        <div className="rounded-lg border border-border bg-background p-2.5 shadow-2xs flex items-center gap-2">
+        <div className="rounded-xl border border-border bg-background p-3 shadow-2xs flex items-center gap-2.5">
           {stats.isValid ? (
             <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
           ) : (
@@ -122,16 +135,16 @@ export function JsonViewerFeaturePage() {
                     : "text-destructive"
               }`}
             >
-              {!jsonText.trim() ? "Empty" : stats.isValid ? "Valid JSON" : "Invalid Syntax"}
+              {!jsonText.trim() ? "Empty" : stats.isValid ? "Valid JSON" : "Syntax Error"}
             </span>
           </div>
         </div>
 
         {/* Size */}
-        <div className="rounded-lg border border-border bg-background p-2.5 shadow-2xs flex items-center gap-2">
+        <div className="rounded-xl border border-border bg-background p-3 shadow-2xs flex items-center gap-2.5">
           <Database className="size-4 text-blue-500 shrink-0" />
           <div className="min-w-0">
-            <span className="block text-[10px] uppercase font-semibold text-muted-foreground">Size</span>
+            <span className="block text-[10px] uppercase font-semibold text-muted-foreground">Payload Size</span>
             <span className="block text-xs font-bold font-mono text-foreground truncate">
               {formatBytes(stats.sizeBytes)}
             </span>
@@ -139,18 +152,18 @@ export function JsonViewerFeaturePage() {
         </div>
 
         {/* Keys Count */}
-        <div className="rounded-lg border border-border bg-background p-2.5 shadow-2xs flex items-center gap-2">
+        <div className="rounded-xl border border-border bg-background p-3 shadow-2xs flex items-center gap-2.5">
           <Braces className="size-4 text-purple-500 shrink-0" />
           <div className="min-w-0">
             <span className="block text-[10px] uppercase font-semibold text-muted-foreground">Total Keys</span>
             <span className="block text-xs font-bold font-mono text-foreground truncate">
-              {stats.keyCount}
+              {stats.keyCount.toLocaleString()}
             </span>
           </div>
         </div>
 
         {/* Depth */}
-        <div className="rounded-lg border border-border bg-background p-2.5 shadow-2xs flex items-center gap-2">
+        <div className="rounded-xl border border-border bg-background p-3 shadow-2xs flex items-center gap-2.5">
           <Layers className="size-4 text-amber-500 shrink-0" />
           <div className="min-w-0">
             <span className="block text-[10px] uppercase font-semibold text-muted-foreground">Max Depth</span>
@@ -161,10 +174,10 @@ export function JsonViewerFeaturePage() {
         </div>
 
         {/* Root Type */}
-        <div className="col-span-2 sm:col-span-1 rounded-lg border border-border bg-background p-2.5 shadow-2xs flex items-center gap-2">
+        <div className="col-span-2 sm:col-span-1 rounded-xl border border-border bg-background p-3 shadow-2xs flex items-center gap-2.5">
           <FileCode className="size-4 text-indigo-500 shrink-0" />
           <div className="min-w-0">
-            <span className="block text-[10px] uppercase font-semibold text-muted-foreground">Root</span>
+            <span className="block text-[10px] uppercase font-semibold text-muted-foreground">Root Structure</span>
             <span className="block text-xs font-bold uppercase font-mono text-foreground truncate">
               {stats.rootType}
             </span>
@@ -172,44 +185,44 @@ export function JsonViewerFeaturePage() {
         </div>
       </div>
 
-      {/* Tabs Switcher */}
-      <div className="flex items-center gap-1.5 border-b border-border text-xs">
+      {/* Segmented Tabs Switcher */}
+      <div className="flex items-center gap-1.5 p-1 rounded-xl border border-border bg-muted/30 w-full sm:w-fit shadow-2xs">
         <button
           type="button"
-          onClick={() => setActiveTab("raw")}
-          className={`flex items-center gap-1.5 px-3.5 py-2 font-medium border-b-2 transition-all ${
+          onClick={() => handleTabChange("raw")}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             activeTab === "raw"
-              ? "border-primary text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
+              ? "bg-background text-foreground shadow-2xs font-bold"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
           }`}
         >
-          <Code2 className="size-3.5" />
+          <Code2 className="size-3.5 text-indigo-500" />
           <span>Raw Editor</span>
         </button>
 
         <button
           type="button"
-          onClick={() => setActiveTab("tree")}
-          className={`flex items-center gap-1.5 px-3.5 py-2 font-medium border-b-2 transition-all ${
+          onClick={() => handleTabChange("tree")}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             activeTab === "tree"
-              ? "border-primary text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
+              ? "bg-background text-foreground shadow-2xs font-bold"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
           }`}
         >
-          <FolderTree className="size-3.5" />
+          <FolderTree className="size-3.5 text-blue-500" />
           <span>Tree Inspector</span>
         </button>
 
         <button
           type="button"
-          onClick={() => setActiveTab("schema")}
-          className={`flex items-center gap-1.5 px-3.5 py-2 font-medium border-b-2 transition-all ${
+          onClick={() => handleTabChange("schema")}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             activeTab === "schema"
-              ? "border-primary text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
+              ? "bg-background text-foreground shadow-2xs font-bold"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
           }`}
         >
-          <FileCode className="size-3.5" />
+          <FileCode className="size-3.5 text-purple-500" />
           <span>Schema Generator</span>
         </button>
       </div>
@@ -226,10 +239,18 @@ export function JsonViewerFeaturePage() {
 
         {activeTab === "tree" && (
           !jsonText.trim() ? (
-            <div className="py-12 text-center text-xs text-muted-foreground border border-dashed border-border rounded-xl p-4">
+            <div className="py-14 text-center text-xs text-muted-foreground border border-dashed border-border rounded-2xl p-6 bg-muted/10">
               <Braces className="size-8 mx-auto mb-2 opacity-30 text-muted-foreground" />
               <p className="font-semibold text-foreground text-sm">No JSON loaded</p>
               <p className="mt-1 text-xs">Paste your JSON in the Raw Editor or upload a .json file to view tree hierarchy.</p>
+              <button
+                type="button"
+                onClick={() => handleTabChange("raw")}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-semibold text-background hover:opacity-90 transition-opacity cursor-pointer shadow-2xs"
+              >
+                <Sparkles className="size-3.5" />
+                <span>Go to Raw Editor</span>
+              </button>
             </div>
           ) : stats.isValid && parsedData !== null ? (
             <JsonTreeView data={parsedData} />
